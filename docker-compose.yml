@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  mariadb:
+    image: mariadb:10.11
+    container_name: glpi-db
+    restart: always
+    environment:
+      - MARIADB_ROOT_PASSWORD=senha do root banco
+      - MARIADB_DATABASE=nome do banco
+      - MARIADB_USER=usuario
+      - MARIADB_PASSWORD=senha usuario
+    volumes:
+      - ./db:/var/lib/mysql
+
+  glpi:
+    image: diouxx/glpi:latest
+    container_name: glpi-app
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      - DB_HOST=mariadb
+      - DB_NAME=nome do banco
+      - DB_USER=usuario
+      - DB_PASSWORD=senha usuario
+    volumes:
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+      - ./config:/var/www/html/config
+      - ./files:/var/www/html/files
+      - ./data:/var/www/html/marketplace # Onde ficam os plugins
+    depends_on:
+      - mariadb
+
